@@ -1,0 +1,7 @@
+pytest==8.3.3
+requests==2.32.3
+allure-pytest==2.13.2
+PyYAML==6.0.2
+loguru==0.7.2
+faker==24.8.0
+pytest-html==4.1.1
