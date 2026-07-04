@@ -1,10 +1,9 @@
+"""健康检查 API 封装"""
 from api.base_api import BaseAPI
+from constants.endpoints import Endpoint
 
 
 class HealthAPI(BaseAPI):
-    def __init__(self):
-        super().__init__()
-    
-    def health_check(self):
-        endpoint = "/api/v1/health"
-        return self.get(endpoint)
+    def check(self):
+        """健康检查接口"""
+        return self.get(Endpoint.HEALTH_CHECK)

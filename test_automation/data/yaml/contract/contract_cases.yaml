@@ -1,0 +1,86 @@
+# 签约模块测试数据
+- case_id: CONTRACT_001
+  description: 正常签约-所有参数有效
+  tags: [smoke, contract]
+  request:
+    userId: "U2024001"
+    cardNo: "6222021234567890123"
+    cardholderName: "张三"
+    idCard: "110101199001011234"
+    mobile: "13800138000"
+    expireDate: "12/28"
+    cvv2: "123"
+    smsCode: "123456"
+  expected:
+    status_code: 200
+    code: "0000"
+    message: "签约成功"
+    fields_present: [contractNo, cardNoMasked]
+
+- case_id: CONTRACT_002
+  description: 异常签约-用户ID为空
+  tags: [regression, contract]
+  request:
+    userId: ""
+    cardNo: "6222021234567890123"
+    cardholderName: "张三"
+    idCard: "110101199001011234"
+    mobile: "13800138000"
+    expireDate: "12/28"
+    cvv2: "123"
+    smsCode: "123456"
+  expected:
+    status_code: 400
+    code: "4001"
+    message_contains: "参数校验失败"
+
+- case_id: CONTRACT_003
+  description: 异常签约-银行卡号格式错误
+  tags: [regression, contract]
+  request:
+    userId: "U2024001"
+    cardNo: "123456"
+    cardholderName: "张三"
+    idCard: "110101199001011234"
+    mobile: "13800138000"
+    expireDate: "12/28"
+    cvv2: "123"
+    smsCode: "123456"
+  expected:
+    status_code: 400
+    code: "4001"
+    message_contains: "银行卡号格式不正确"
+
+- case_id: CONTRACT_004
+  description: 异常签约-身份证号格式错误
+  tags: [regression, contract]
+  request:
+    userId: "U2024001"
+    cardNo: "6222021234567890123"
+    cardholderName: "张三"
+    idCard: "123456"
+    mobile: "13800138000"
+    expireDate: "12/28"
+    cvv2: "123"
+    smsCode: "123456"
+  expected:
+    status_code: 400
+    code: "4001"
+    message_contains: "身份证号格式不正确"
+
+- case_id: CONTRACT_005
+  description: 异常签约-手机号格式错误
+  tags: [regression, contract]
+  request:
+    userId: "U2024001"
+    cardNo: "6222021234567890123"
+    cardholderName: "张三"
+    idCard: "110101199001011234"
+    mobile: "123456"
+    expireDate: "12/28"
+    cvv2: "123"
+    smsCode: "123456"
+  expected:
+    status_code: 400
+    code: "4001"
+    message_contains: "手机号格式不正确"

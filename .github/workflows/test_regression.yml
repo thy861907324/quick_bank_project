@@ -1,0 +1,40 @@
+name: API 回归测试
+
+on:
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: "0 2 * * *"  # 每日凌晨 2 点全量回归
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 Python 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: 安装依赖
+        run: pip install -r test_automation/requirements.txt
+
+      - name: 运行冒烟测试（PR 触发）
+        if: github.event_name == 'pull_request'
+        run: |
+          cd test_automation
+          TEST_ENV=test python run_test.py -m smoke
+
+      - name: 运行全量回归（定时触发）
+        if: github.event_name == 'schedule'
+        run: |
+          cd test_automation
+          TEST_ENV=test python run_test.py
+
+      - name: 上传测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: test_automation/reports/

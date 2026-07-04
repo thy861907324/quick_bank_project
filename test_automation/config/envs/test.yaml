@@ -1,0 +1,24 @@
+# 测试环境配置
+env: test
+
+app:
+  base_url: http://test-api.quickbank.com
+  timeout: 30
+  retry_count: 3
+  retry_delay: 1
+
+security:
+  sign_algorithm: SHA256withRSA
+  secret_key: quickbank_secret_key
+  private_key_path: certs/private_key.pem
+  public_key_path: certs/public_key.pem
+
+logging:
+  level: INFO
+  rotation: "1 day"
+  retention: "14 days"
+  json_format: true
+
+notify:
+  enabled: true
+  on_failure_only: true

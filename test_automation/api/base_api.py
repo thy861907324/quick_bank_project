@@ -1,92 +1,89 @@
+"""基础 API 类：会话管理、请求封装、签名注入"""
+import time
 import requests
-import json
-import hashlib
 from loguru import logger
 from config.config import config
+from utils.signature import generate_sign, generate_request_id
 
 
 class BaseAPI:
     def __init__(self):
         self.base_url = config.base_url
-        self.timeout = config.TIMEOUT
+        self.timeout = config.timeout
         self.session = requests.Session()
         self.session.headers.update({
             "Content-Type": "application/json",
             "Accept": "application/json"
         })
-    
+
     def _build_url(self, endpoint):
         return f"{self.base_url}{endpoint}"
-    
-    def _generate_sign(self, data):
-        sorted_data = sorted(data.items(), key=lambda x: x[0])
-        sign_str = "&".join([f"{k}={v}" for k, v in sorted_data if v is not None])
-        sign_str += "&secret=quickbank_secret_key"
-        return hashlib.sha256(sign_str.encode()).hexdigest()
-    
-    def _generate_request_id(self):
-        import uuid
-        return str(uuid.uuid4()).replace("-", "")[:32]
-    
+
+    def _inject_sign(self, data):
+        """注入 requestId 和 sign（如果尚未提供）"""
+        if data and "sign" not in data:
+            data["requestId"] = data.get("requestId", generate_request_id())
+            data["sign"] = generate_sign(data)
+        return data
+
     def post(self, endpoint, data=None, headers=None, **kwargs):
         url = self._build_url(endpoint)
-        logger.info(f"POST request to: {url}, data: {data}")
-        
-        if data and "sign" not in data:
-            data["requestId"] = data.get("requestId", self._generate_request_id())
-            data["sign"] = self._generate_sign(data)
-        
+        data = self._inject_sign(data)
+        logger.info(f"POST {url} | data={data}")
+        start = time.time()
         try:
             response = self.session.post(url, json=data, headers=headers, timeout=self.timeout, **kwargs)
-            logger.info(f"POST response status: {response.status_code}, body: {response.text}")
+            elapsed_ms = int((time.time() - start) * 1000)
+            logger.info(f"RESP {response.status_code} | {elapsed_ms}ms | body={response.text}")
+            response.elapsed_ms = elapsed_ms
             return response
         except requests.exceptions.RequestException as e:
-            logger.error(f"POST request failed: {e}")
+            logger.error(f"POST 请求失败: {url} | {e}")
             raise
-    
+
     def get(self, endpoint, params=None, headers=None, **kwargs):
         url = self._build_url(endpoint)
-        logger.info(f"GET request to: {url}, params: {params}")
-        
-        if params and "sign" not in params:
-            params["requestId"] = params.get("requestId", self._generate_request_id())
-            params["sign"] = self._generate_sign(params)
-        
+        params = self._inject_sign(params)
+        logger.info(f"GET {url} | params={params}")
+        start = time.time()
         try:
             response = self.session.get(url, params=params, headers=headers, timeout=self.timeout, **kwargs)
-            logger.info(f"GET response status: {response.status_code}, body: {response.text}")
+            elapsed_ms = int((time.time() - start) * 1000)
+            logger.info(f"RESP {response.status_code} | {elapsed_ms}ms | body={response.text}")
+            response.elapsed_ms = elapsed_ms
             return response
         except requests.exceptions.RequestException as e:
-            logger.error(f"GET request failed: {e}")
+            logger.error(f"GET 请求失败: {url} | {e}")
             raise
-    
+
     def put(self, endpoint, data=None, headers=None, **kwargs):
         url = self._build_url(endpoint)
-        logger.info(f"PUT request to: {url}, data: {data}")
-        
-        if data and "sign" not in data:
-            data["requestId"] = data.get("requestId", self._generate_request_id())
-            data["sign"] = self._generate_sign(data)
-        
+        data = self._inject_sign(data)
+        logger.info(f"PUT {url} | data={data}")
+        start = time.time()
         try:
             response = self.session.put(url, json=data, headers=headers, timeout=self.timeout, **kwargs)
-            logger.info(f"PUT response status: {response.status_code}, body: {response.text}")
+            elapsed_ms = int((time.time() - start) * 1000)
+            logger.info(f"RESP {response.status_code} | {elapsed_ms}ms | body={response.text}")
+            response.elapsed_ms = elapsed_ms
             return response
         except requests.exceptions.RequestException as e:
-            logger.error(f"PUT request failed: {e}")
+            logger.error(f"PUT 请求失败: {url} | {e}")
             raise
-    
+
     def delete(self, endpoint, params=None, headers=None, **kwargs):
         url = self._build_url(endpoint)
-        logger.info(f"DELETE request to: {url}, params: {params}")
-        
+        logger.info(f"DELETE {url} | params={params}")
+        start = time.time()
         try:
             response = self.session.delete(url, params=params, headers=headers, timeout=self.timeout, **kwargs)
-            logger.info(f"DELETE response status: {response.status_code}, body: {response.text}")
+            elapsed_ms = int((time.time() - start) * 1000)
+            logger.info(f"RESP {response.status_code} | {elapsed_ms}ms | body={response.text}")
+            response.elapsed_ms = elapsed_ms
             return response
         except requests.exceptions.RequestException as e:
-            logger.error(f"DELETE request failed: {e}")
+            logger.error(f"DELETE 请求失败: {url} | {e}")
             raise
-    
+
     def close(self):
         self.session.close()

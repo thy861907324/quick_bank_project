@@ -1,0 +1,79 @@
+# 退款模块测试数据
+- case_id: REFUND_001
+  description: 正常退款-全额退款
+  tags: [smoke, refund]
+  request:
+    orderNo: "ORD20240001"
+    refundNo: "RFD20240001"
+    userId: "U2024001"
+    refundAmount: 100.00
+    refundReason: "用户申请退款"
+    channel: "UNIONPAY"
+  expected:
+    status_code: 200
+    code: "0000"
+    message: "退款成功"
+
+- case_id: REFUND_002
+  description: 正常退款-部分退款
+  tags: [regression, refund]
+  request:
+    orderNo: "ORD20240001"
+    refundNo: "RFD20240001"
+    userId: "U2024001"
+    refundAmount: 50.00
+    partialRefund: true
+  expected:
+    status_code: 200
+    code: "0000"
+
+- case_id: REFUND_003
+  description: 异常退款-订单不存在
+  tags: [regression, refund]
+  request:
+    orderNo: "ORD_INVALID"
+    refundNo: "RFD20240001"
+    userId: "U2024001"
+    refundAmount: 100.00
+  expected:
+    status_code: 400
+    code: "4003"
+    message_contains: "订单不存在"
+
+- case_id: REFUND_004
+  description: 异常退款-退款金额超过订单金额
+  tags: [regression, refund]
+  request:
+    orderNo: "ORD20240001"
+    refundNo: "RFD20240001"
+    userId: "U2024001"
+    refundAmount: 200.00
+  expected:
+    status_code: 400
+    code: "4010"
+    message_contains: "退款金额错误"
+
+- case_id: REFUND_005
+  description: 异常退款-退款金额为0
+  tags: [regression, refund]
+  request:
+    orderNo: "ORD20240001"
+    refundNo: "RFD20240001"
+    userId: "U2024001"
+    refundAmount: 0.00
+  expected:
+    status_code: 400
+    code: "4010"
+
+- case_id: REFUND_006
+  description: 异常退款-退款单号为空
+  tags: [regression, refund]
+  request:
+    orderNo: "ORD20240001"
+    refundNo: ""
+    userId: "U2024001"
+    refundAmount: 100.00
+  expected:
+    status_code: 400
+    code: "4001"
+    message_contains: "参数校验失败"

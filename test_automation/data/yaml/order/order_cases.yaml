@@ -1,0 +1,51 @@
+# 订单查询模块测试数据
+- case_id: ORDER_001
+  description: 按订单号查询-正常查询
+  tags: [smoke, order]
+  request:
+    orderNo: "ORD20240001"
+  expected:
+    status_code: 200
+    code: "0000"
+    message: "查询成功"
+    fields_present: [orderInfo]
+
+- case_id: ORDER_002
+  description: 按交易号查询-正常查询
+  tags: [regression, order]
+  request:
+    transactionNo: "TRX20240001"
+  expected:
+    status_code: 200
+    code: "0000"
+    message: "查询成功"
+
+- case_id: ORDER_003
+  description: 按用户ID查询-正常查询
+  tags: [regression, order]
+  request:
+    userId: "U2024001"
+  expected:
+    status_code: 200
+    code: "0000"
+    message: "查询成功"
+
+- case_id: ORDER_004
+  description: 按签约号查询-正常查询
+  tags: [regression, order]
+  request:
+    contractNo: "CTR20240001"
+  expected:
+    status_code: 200
+    code: "0000"
+    message: "查询成功"
+
+- case_id: ORDER_005
+  description: 异常查询-订单号不存在
+  tags: [regression, order]
+  request:
+    orderNo: "ORD_INVALID"
+  expected:
+    status_code: 400
+    code: "4003"
+    message_contains: "订单不存在"

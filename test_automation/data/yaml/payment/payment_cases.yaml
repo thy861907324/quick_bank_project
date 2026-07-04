@@ -1,0 +1,100 @@
+# 支付模块测试数据
+- case_id: PAY_001
+  description: 正常支付-同步模式支付成功
+  tags: [smoke, payment]
+  request:
+    orderNo: "ORD20240001"
+    userId: "U2024001"
+    contractNo: "CTR20240001"
+    orderAmount: 100.00
+    orderDesc: "测试订单"
+    channel: "UNIONPAY"
+    smsCode: "123456"
+  expected:
+    status_code: 200
+    code: "0000"
+    message: "支付成功"
+    fields_present: [transactionNo, tradeNo]
+    field_values:
+      paymentStatus: "SUCCESS"
+
+- case_id: PAY_002
+  description: 正常支付-异步模式支付处理中
+  tags: [regression, payment]
+  request:
+    orderNo: "ORD20240001"
+    userId: "U2024001"
+    contractNo: "CTR20240001"
+    orderAmount: 200.00
+    asyncMode: true
+  expected:
+    status_code: 202
+    code: "0001"
+    message: "支付处理中"
+    field_values:
+      paymentStatus: "PROCESSING"
+
+- case_id: PAY_003
+  description: 异常支付-订单号为空
+  tags: [regression, payment]
+  request:
+    orderNo: ""
+    userId: "U2024001"
+    contractNo: "CTR20240001"
+    orderAmount: 100.00
+  expected:
+    status_code: 400
+    code: "4001"
+    message_contains: "参数校验失败"
+
+- case_id: PAY_004
+  description: 异常支付-金额为0
+  tags: [regression, payment]
+  request:
+    orderNo: "ORD20240001"
+    userId: "U2024001"
+    contractNo: "CTR20240001"
+    orderAmount: 0.00
+  expected:
+    status_code: 400
+    code: "4001"
+    message_contains: "订单金额不能小于0.01"
+
+- case_id: PAY_005
+  description: 正常支付-最小金额0.01
+  tags: [regression, payment]
+  request:
+    orderNo: "ORD20240001"
+    userId: "U2024001"
+    contractNo: "CTR20240001"
+    orderAmount: 0.01
+  expected:
+    status_code: 200
+    code: "0000"
+    message: "支付成功"
+
+- case_id: PAY_006
+  description: 异常支付-签约信息不存在
+  tags: [regression, payment]
+  request:
+    orderNo: "ORD20240001"
+    userId: "U2024001"
+    contractNo: "CTR_INVALID"
+    orderAmount: 100.00
+  expected:
+    status_code: 400
+    code: "4005"
+    message_contains: "签约信息不存在"
+
+- case_id: PAY_007
+  description: 异常支付-金额超限
+  tags: [regression, payment]
+  request:
+    orderNo: "ORD20240001"
+    userId: "U2024001"
+    contractNo: "CTR20240001"
+    orderAmount: 1000000.00
+  expected:
+    status_code: 400
+    code: "4015"
+    message_contains: "支付金额超限"

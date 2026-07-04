@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# 测试报告产物
+test_automation/reports/html/
+test_automation/reports/junit/
+test_automation/reports/logs/
+
+# allure 残留
+test_automation/allure-results/
+test_automation/allure-report/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 环境
+.env
+certs/*.pem
